@@ -1,0 +1,106 @@
+# CV di Andrea Morosati convertito in formato YAML
+# Questo formato è ideale per essere processato da generatori di CV automatici.
+
+meta:
+  versione_cv: "Sociale/Educazione"
+  autorizzazione_dati: "Autorizzo il trattamento dei miei dati personali ai sensi dell'art. 13 del D. Lgs. 196/2003 e del Regolamento UE n. 2016/679."
+
+informazioni_personali:
+  nome: "Mario"
+  cognome: "Rossi"
+  indirizzo: "Via Lemani Dalì (AA)"
+  telefono: "+39 123 456 6789"
+  email: "fake@mail.aa"
+  sesso: "Maschile"
+  data_nascita: "1924-04-01"
+  nazionalita: "Italiana"
+
+esperienza_professionale:
+  - titolo: "Assistenza IT e Sviluppo Web"
+    datore_lavoro: "Pluricontratto"
+    periodo: "2006 - in corso"
+    descrizione:
+      - "Sviluppo di siti web, amministrazione Linux e assistenza tecnica informatica, dimostrando autonomia e competenze digitali."
+      
+  - titolo: "Addetto alla Gestione Bar e Logistica di Magazzino"
+    datore_lavoro: "Presidio Ospedaliero (appalto esterno)"
+    periodo: "2020 - in corso"
+    descrizione:
+      - "Gestione del servizio bar e caffetteria all'interno della struttura ospedaliera"
+      - "Responsabile della ricezione merci, controllo bolle, stoccaggio dei prodotti in magazzino e distribuzione presso sedi consociate."
+      - "Gestione della cassa, delle chiusure giornaliere e della pulizia degli ambienti secondo i protocolli previsti."
+	  
+  - titolo: "Assistenza Domiciliare Anziani e Disabili (badante)"
+    datore_lavoro: "Pluricontratto"
+    periodo: "2020 - 2025"
+    descrizione:
+      - "Fornitura di assistenza domiciliare completa a persone anziane e disabili con ridotta capacità motoria, garantendo cura della persona e supporto nelle attività quotidiane."
+      - "Gestione autonoma delle esigenze domestiche e organizzazione degli spazi in autonomia."
+
+  - titolo: "Assistente ad Personam (educatore)"
+    datore_lavoro: "Pluricontratto"
+    periodo: "2012 - 2020"
+    descrizione:
+      - "Affiancamento e supporto educativo a ragazzi con diverse disabilità in ambito scolastico, domiciliare e durante campi estivi."
+      - "Sviluppo di strategie di supporto individualizzate in collaborazione con il personale scolastico e le famiglie per favorire l'autonomia."
+
+  - titolo: "Educazione Ambientale e Attività Sportive"
+    datore_lavoro: "Associazione Sportiva Dilettantistica"
+    periodo: "2010 - 2023"
+    descrizione:
+      - "Conduzione di programmi di educazione ambientale e attività velica rivolti a bambini e ragazzi (6-18 anni)."
+      - "Gestione e supervisione dei gruppi in attività ricreative ed educative."
+      - "Gestione burocratica e logistica."
+
+istruzione_e_formazione:
+  - istituzione: "istituto laTeca"
+    titolo: "Corso per Webmaster"
+    descrizione: "Comunicazione e marketing, inglese, grafica, realizzazione siti web."
+    anno: 2005 # Anno stimato, basato su cv precedente
+
+  - istituzione: "Museo Banshiro"
+    titolo: "Corso di Fotografia"
+    descrizione: "Tematiche tecniche, storia della fotografia, teoria, riprese in interni ed esterni."
+    anno: 2003 # Anno stimato, basato su cv precedente
+
+  - istituzione: "Ciocoolateria, Bologna"
+    titolo: "Diploma di maturità di Tecnico della Grafica Pubblicitaria"
+    voto: "80/100"
+    anno: 2003
+
+competenze:
+  soft_skills:
+    - nome: "Empatia"
+      livello: "Eccellente"
+    - nome: "Ascolto attivo"
+      livello: "Eccellente"
+    - nome: "Pazienza"
+      livello: "Eccellente"
+    - nome: "Comunicazione efficace con soggetti fragili"
+      livello: "Eccellente"
+    - nome: "Lavoro di squadra"
+      livello: "Eccellente"
+    - nome: "Gestione delle emergenze"
+      livello: "Autonomo"
+    - nome: "Organizzazione attività quotidiane"
+      livello: "Autonomo"
+    - nome: "Proattività e Flessibilità"
+      livello: "Autonomo"
+
+  competenze_digitali:
+    - nome: "Pacchetto Office (Word, Excel)"
+      livello: "Avanzato"
+    - nome: "Competenze informatiche avanzate (per attività amministrative e supporto)"
+      livello: "Avanzato"
+    - nome: "Amministrazione Linux"
+      livello: "Avanzato (Complementare)"
+    - nome: "Sviluppo Web (HTML/CSS/JS)"
+      livello: "Avanzato (Complementare)"
+
+  lingue:
+    - nome: "Inglese"
+      livelli:
+        comprensione_ascolto: "B1"
+        comprensione_lettura: "B2"
+        interazione_orale: "A2"
+        produzione_orale: "A2"

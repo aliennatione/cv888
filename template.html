@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore CV da YAML - Europass Style</title>
+    <!-- Caricamento di Tailwind CSS per utilità rapide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Libreria per la lettura del file YAML in JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+
+    <style>
+        :root {
+            --europass-blue: #005fa9;
+            --europass-light-blue: #e6f0f7;
+            --text-gray: #333333;
+            --label-gray: #005fa9;
+            /* Europass label color is often blue */
+        }
+
+        /* Impostazioni di base */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f0f2f5;
+            color: var(--text-gray);
+            line-height: 1.4;
+        }
+
+        /* Contenitore A4 */
+        .cv-paper {
+            background-color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 210mm;
+            min-height: 297mm;
+            padding: 1.5cm 1.5cm;
+            margin: 20px auto;
+        }
+
+        /* Layout a due colonne Europass */
+        .cv-row {
+            display: grid;
+            grid-template-columns: 55mm 1fr;
+            gap: 10mm;
+            margin-bottom: 0.5rem;
+        }
+
+        .cv-label {
+            text-align: right;
+            font-weight: 600;
+            color: var(--europass-blue);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            padding-top: 2px;
+        }
+
+        .cv-content {
+            font-size: 0.95rem;
+        }
+
+        /* Separatore di sezione */
+        .section-separator {
+            grid-column: 2;
+            border-top: 1px solid var(--europass-blue);
+            margin: 1.5rem 0 1rem 0;
+            position: relative;
+        }
+
+        .section-separator::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -3px;
+            width: 6px;
+            height: 6px;
+            background-color: var(--europass-blue);
+        }
+
+        .section-title {
+            grid-column: 1;
+            padding-right: 10mm;
+            text-align: right;
+            font-weight: 700;
+            color: var(--europass-blue);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        /* Header */
+        .header-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-details {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .profile-photo {
+            width: 35mm;
+            height: 45mm;
+            background-color: #eee;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Stampa */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .cv-paper {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                padding: 0.5cm;
+            }
+
+            .cv-row {
+                grid-template-columns: 45mm 1fr;
+                gap: 8mm;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-0">
+
+    <!-- Control Panel -->
+    <div class="no-print sticky top-0 z-10 w-full bg-white border-b p-4 shadow-sm flex justify-center space-x-4">
+        <div class="flex items-center space-x-2">
+            <label for="yamlFile" class="font-medium text-gray-700">YAML:</label>
+            <input type="file" id="yamlFile" accept=".yaml, .yml" class="text-sm border rounded px-2 py-1">
+        </div>
+        <button id="exportPdfButton"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded transition font-medium">
+            Esporta PDF
+        </button>
+    </div>
+
+    <!-- CV Container -->
+    <div id="cv-container" class="cv-paper">
+        <div class="text-center p-20 opacity-50">
+            Carica un file YAML per generare il CV in stile Europass.
+        </div>
+    </div>
+
+    <script>
+        const cvContainer = document.getElementById('cv-container');
+        const fileInput = document.getElementById('yamlFile');
+        const exportButton = document.getElementById('exportPdfButton');
+
+        function createRow(label, contentHtml) {
+            return `
+                <div class="cv-row">
+                    <div class="cv-label">${label}</div>
+                    <div class="cv-content">${contentHtml}</div>
+                </div>
+            `;
+        }
+
+        function createSectionHeader(title) {
+            return `
+                <div class="cv-row mt-6">
+                    <div class="section-title">${title}</div>
+                    <div class="section-separator"></div>
+                </div>
+            `;
+        }
+
+        function renderProfilo(profilo) {
+            if (!profilo || (Array.isArray(profilo) && profilo.length === 0)) return '';
+            const content = Array.isArray(profilo) ? profilo.map(p => `<p class="mb-2">${p}</p>`).join('') : profilo;
+            return createSectionHeader("Profilo Professionale") + createRow("", content);
+        }
+
+        function renderEsperienza(esperienze) {
+            if (!Array.isArray(esperienze) || esperienze.length === 0) return '';
+            let html = createSectionHeader("Esperienza Professionale");
+            esperienze.forEach(exp => {
+                const descList = Array.isArray(exp.descrizione)
+                    ? `<ul class="list-disc ml-4 mt-2 text-sm">${exp.descrizione.map(d => `<li class="mb-1">${d}</li>`).join('')}</ul>`
+                    : (exp.descrizione ? `<p class="mt-2 text-sm">${exp.descrizione}</p>` : '');
+
+                const expContent = `
+                    <div class="mb-6">
+                        <div class="font-bold text-gray-800 text-lg">${exp.titolo || ''}</div>
+                        <div class="italic text-gray-600">${exp.datore_lavoro || ''}</div>
+                        ${descList}
+                    </div>
+                `;
+                html += createRow(exp.periodo || '', expContent);
+            });
+            return html;
+        }
+
+        function renderIstruzione(istruzione) {
+            if (!Array.isArray(istruzione) || istruzione.length === 0) return '';
+            let html = createSectionHeader("Istruzione e Formazione");
+            istruzione.forEach(item => {
+                const content = `
+                    <div class="mb-4">
+                        <div class="font-bold text-gray-800">${item.titolo || ''}</div>
+                        <div class="text-sm text-gray-600">${item.istituzione || ''} ${item.voto ? `<span class="italic">- Voto: ${item.voto}</span>` : ''}</div>
+                        <p class="text-sm mt-1">${item.descrizione || ''}</p>
+                    </div>
+                `;
+                html += createRow(item.anno || item.periodo || '', content);
+            });
+            return html;
+        }
+
+        function renderCompetenze(competenze) {
+            if (!competenze) return '';
+            let html = createSectionHeader("Competenze Personali");
+
+            if (competenze.lingue && Array.isArray(competenze.lingue) && competenze.lingue.length > 0) {
+                let lingueHtml = '<div class="space-y-2">';
+                competenze.lingue.forEach(l => {
+                    const liv = l.livelli || {};
+                    lingueHtml += `
+                        <div class="mb-2">
+                            <span class="font-bold">${l.nome}</span>: 
+                            <span class="text-sm">Comprensione (${liv.comprensione_ascolto || '-'}/${liv.comprensione_lettura || '-'}), Parlato (${liv.interazione_orale || '-'}/${liv.produzione_orale || '-'})</span>
+                        </div>
+                    `;
+                });
+                lingueHtml += '</div>';
+                html += createRow("Lingue", lingueHtml);
+            }
+
+            if (competenze.soft_skills && Array.isArray(competenze.soft_skills) && competenze.soft_skills.length > 0) {
+                const softHtml = `
+                    <div class="flex flex-wrap gap-2">
+                        ${competenze.soft_skills.map(s => `<span class="bg-blue-50 px-2 py-0.5 rounded text-xs border border-blue-100 text-blue-800 font-medium">${s.nome}${s.livello ? ` (${s.livello})` : ''}</span>`).join('')}
+                    </div>
+                `;
+                html += createRow("Soft Skills", softHtml);
+            }
+
+            if (competenze.competenze_digitali && Array.isArray(competenze.competenze_digitali) && competenze.competenze_digitali.length > 0) {
+                const digitalHtml = `
+                    <div class="flex flex-wrap gap-2">
+                        ${competenze.competenze_digitali.map(d => `<span class="bg-gray-100 px-2 py-0.5 rounded text-xs border border-gray-200">${d.nome}${d.livello ? ` (${d.livello})` : ''}</span>`).join('')}
+                    </div>
+                `;
+                html += createRow("Competenze Digitali", digitalHtml);
+            }
+
+            return html;
+        }
+
+        function renderCV(data) {
+            const info = data.informazioni_personali || {};
+
+            // Header con stile Europass (Firma/Foto a sinistra, Info a destra)
+            const headerHtml = `
+                <div class="cv-row items-center border-b-2 border-gray-100 pb-6 mb-8">
+                    <div class="profile-photo mx-auto md:mr-0">
+                        ${info.foto ? `<img src="${info.foto}" alt="Foto">` : '<span class="text-gray-300">Foto</span>'}
+                    </div>
+                    <div>
+                        <div class="header-name">${(info.nome || '')} ${(info.cognome || '')}</div>
+                        <div class="header-details space-y-1">
+                            <p>${info.indirizzo || ''}</p>
+                            <p>${info.telefono || ''} | <span class="text-blue-600 underline">${info.email || ''}</span></p>
+                            <p class="text-xs uppercase font-semibold text-gray-500 mt-2">
+                                Sesso ${info.sesso || '-'} | Data di nascita ${info.data_nascita || '-'} | Nazionalità ${info.nazionalita || '-'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            let bodyHtml = '';
+            bodyHtml += renderProfilo(data.profilo_professionale);
+            bodyHtml += renderEsperienza(data.esperienza_professionale);
+            bodyHtml += renderIstruzione(data.istruzione_e_formazione);
+            bodyHtml += renderCompetenze(data.competenze);
+
+            const meta = data.meta || {};
+            const footerHtml = `
+                <div class="mt-12 pt-4 border-t border-gray-100 text-[10px] text-gray-400 italic">
+                    ${meta.autorizzazione_dati || 'Autorizzo il trattamento dei miei dati personali ai sensi del D.Lgs. 196/03.'}
+                </div>
+            `;
+
+            cvContainer.innerHTML = headerHtml + bodyHtml + footerHtml;
+        }
+
+        // Event Listeners
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const data = jsyaml.load(event.target.result);
+                    renderCV(data);
+                } catch (err) {
+                    cvContainer.innerHTML = `<div class="p-10 text-red-500">Errore YAML: ${err.message}</div>`;
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        exportButton.addEventListener('click', () => window.print());
+
+        // Try load default
+        fetch('new_data.yaml')
+            .then(r => r.ok ? r.text() : Promise.reject())
+            .then(t => renderCV(jsyaml.load(t)))
+            .catch(() => {
+                fetch('cv_data.yaml')
+                    .then(r => r.ok ? r.text() : Promise.reject())
+                    .then(t => renderCV(jsyaml.load(t)))
+                    .catch(() => console.log("Default YAMLs not found."));
+            });
+    </script>
+</body>
+
+</html>
